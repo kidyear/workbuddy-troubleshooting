@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkBuddy 安装后打不开 · 排查与修复指南</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1f2329; --sub:#5b6470;
+    --line:#e6e8eb; --brand:#0b66ff; --brand-soft:#eaf1ff;
+    --warn-bg:#fff7e6; --warn-line:#ffd591; --warn-ink:#874d00;
+    --ok-bg:#eafaf0; --ok-line:#9be0b6; --ok-ink:#0b6b3a;
+    --code-bg:#0f172a; --code-ink:#e2e8f0;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7; font-size:16px;
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:32px 20px 80px}
+  header{
+    background:linear-gradient(135deg,#0b66ff,#3b82f6); color:#fff;
+    border-radius:18px; padding:30px 28px; box-shadow:0 8px 30px rgba(11,102,255,.18);
+  }
+  header h1{margin:0 0 8px; font-size:26px; line-height:1.35}
+  header p{margin:0; opacity:.92; font-size:15px}
+  .meta{margin-top:16px; font-size:13px; opacity:.85}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:22px 24px; margin-top:20px; box-shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+  h2{font-size:20px; margin:0 0 6px; display:flex; align-items:center; gap:10px}
+  h2 .num{
+    flex:none; width:30px; height:30px; border-radius:9px; background:var(--brand-soft);
+    color:var(--brand); font-size:15px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:22px}
+  li{margin:6px 0}
+  .lead{color:var(--sub); font-size:15px}
+  code{
+    background:#eef1f5; padding:2px 6px; border-radius:6px; font-size:14px;
+    font-family:"SF Mono",Menlo,Consolas,monospace;
+  }
+  pre{
+    background:var(--code-bg); color:var(--code-ink); padding:14px 16px;
+    border-radius:12px; overflow-x:auto; font-size:14px; line-height:1.6;
+    font-family:"SF Mono",Menlo,Consolas,monospace; margin:10px 0;
+  }
+  .note{border-radius:12px; padding:12px 16px; margin:12px 0; font-size:14.5px}
+  .warn{background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn-ink)}
+  .ok{background:var(--ok-bg); border:1px solid var(--ok-line); color:var(--ok-ink)}
+  .tip{background:var(--brand-soft); border:1px solid #bcd6ff; color:#0a3f99}
+  a{color:var(--brand); word-break:break-all}
+  .dl{
+    display:block; margin:10px 0; padding:14px 16px; border:1px solid var(--line);
+    border-radius:12px; text-decoration:none; color:inherit; transition:.15s;
+    background:#fff;
+  }
+  .dl:hover{border-color:var(--brand); box-shadow:0 4px 14px rgba(11,102,255,.1)}
+  .dl b{display:block; font-size:15px; color:var(--ink)}
+  .dl span{font-size:13px; color:var(--sub); word-break:break-all}
+  .badge{display:inline-block; font-size:12px; font-weight:600; padding:2px 9px;
+    border-radius:999px; margin-left:6px; vertical-align:middle}
+  .badge.must{background:#ffe2e2; color:#c0322b}
+  .badge.rec{background:#dcfce7; color:#15803d}
+  .badge.maybe{background:#f1f5f9; color:#475569}
+  table{width:100%; border-collapse:collapse; margin:10px 0; font-size:14.5px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left}
+  th{background:#f3f5f8}
+  .kbd{background:#fff; border:1px solid #cbd3dd; border-bottom-width:2px;
+    border-radius:6px; padding:1px 7px; font-size:13px; font-family:monospace}
+  footer{margin-top:28px; color:var(--sub); font-size:13px; text-align:center; line-height:1.8}
+  hr{border:none; border-top:1px solid var(--line); margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>WorkBuddy 安装后打不开 · 排查与修复指南</h1>
+    <p>现象:安装成功,但双击桌面图标 / exe <b>毫无反应</b>,任务管理器里也<b>找不到进程</b>。</p>
+    <div class="meta">适用系统:Windows 10 / 11　·　最后更新:2026-06-16</div>
+  </header>
+
+  <div class="card">
+    <h2>这是什么情况?</h2>
+    <p class="lead">WorkBuddy 是腾讯云 CodeBuddy 团队出的「桌面 AI 智能体工作台」(被称为腾讯版"小龙虾 / Manus"),能用自然语言指挥它在本地电脑上自动整理文件、做 PPT/表格、调研等。</p>
+    <p>因为它底层依赖一整套运行环境(VC++、.NET、有时还有 Python),<b>在全新安装的 Windows 上经常因为缺这些库而"双击没反应"</b>。这是已知问题,不是个例 —— 很多人在更新后或新系统上都遇到过。</p>
+    <div class="note ok"><b>好消息:</b>这个现象(进程根本起不来)其实最好查 —— 通常就是缺某个运行库,而且系统会把缺啥明确报出来。按下面的顺序走即可。</div>
+  </div>
+
+  <div class="card">
+    <h2>0 · 先对一下系统要求</h2>
+    <table>
+      <tr><th>项目</th><th>要求</th></tr>
+      <tr><td>系统版本</td><td>Windows 10 <b>1909 及以上</b>(太老的先 Windows Update 更新)</td></tr>
+      <tr><td>内存</td><td>≥ 8 GB</td></tr>
+      <tr><td>剩余空间</td><td>≥ 200 MB</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">✕</span>别白费功夫的操作</h2>
+    <p class="lead">以下做法已被多人验证对这个问题<b>基本无效</b>,先别在这上面耗时间:</p>
+    <ul>
+      <li>关闭 360 / 腾讯电脑管家等杀毒软件</li>
+      <li>禁用 Windows Defender 的"实时防护"</li>
+      <li>右键"以管理员身份运行"</li>
+      <li>仅仅重启电脑</li>
+    </ul>
+    <p>(可以顺手做一下,但别指望靠它解决。)</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1</span>先排查:到底缺什么 / 崩在哪</h2>
+    <p class="lead">先定位原因,再精准补依赖,比盲目"全装一遍"干净得多。按"信号最直接"的顺序来:</p>
+
+    <h3>① 命令行直接跑 exe(最快最准)</h3>
+    <p>双击看不到错误,用命令行跑就能看到崩溃原因:</p>
+    <ol>
+      <li>按 <span class="kbd">Win</span> + <span class="kbd">R</span>,输入 <code>cmd</code> 回车</li>
+      <li>进入安装目录(路径换成实际的):<pre>cd "C:\Program Files\WorkBuddy"</pre></li>
+      <li>直接运行:<pre>WorkBuddy.exe</pre></li>
+    </ol>
+    <p>看报什么错,就知道缺什么:</p>
+    <table>
+      <tr><th>报错关键字</th><th>说明缺的是</th></tr>
+      <tr><td><code>丢失 MSVCP140.dll</code> / <code>VCRUNTIME140.dll</code></td><td>VC++ 运行库</td></tr>
+      <tr><td><code>.NET</code> / <code>framework</code> 相关</td><td>.NET Desktop Runtime</td></tr>
+      <tr><td><code>python</code> / 某个 <code>.py</code> 找不到</td><td>Python 环境</td></tr>
+      <tr><td><code>0xc000007b</code></td><td>多为运行库版本/位数不对,先补 VC++ x64+x86</td></tr>
+    </table>
+
+    <h3>② 事件查看器(命令行一闪而过没看清时)</h3>
+    <ol>
+      <li><span class="kbd">Win</span> + <span class="kbd">R</span> 输入 <code>eventvwr.msc</code></li>
+      <li>左侧:<b>Windows 日志 → 应用程序</b></li>
+      <li>双击程序那一刻刷新,找红色「错误」,来源是 <code>Application Error</code> 或 <code>.NET Runtime</code></li>
+      <li>点开看 <b>"故障模块名称 / Faulting module"</b>,它直接告诉你是哪个组件挂的</li>
+    </ol>
+
+    <h3>③ 看 WorkBuddy 自己的日志</h3>
+    <p>它是 Electron 类应用,日志通常在(<span class="kbd">Win</span>+<span class="kbd">R</span> 粘贴路径回车):</p>
+    <pre>%APPDATA%\WorkBuddy\logs\
+%USERPROFILE%\.workbuddy\</pre>
+    <p>崩溃原因常写在最新的 <code>.log</code> 文件里。</p>
+
+    <h3>④ 想更彻底:查 exe 缺哪些 DLL</h3>
+    <p>用开源工具 <b>Dependencies</b>(GitHub 上 <code>lucasg/Dependencies</code>,Dependency Walker 的现代替代品),把 <code>WorkBuddy.exe</code> 拖进去,缺失的依赖会标红。</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>对症补依赖(官方直链)</h2>
+    <p class="lead"><code>aka.ms</code> 开头的是微软官方永久跳转链接,永远指向最新版,放心点。</p>
+
+    <h3>VC++ 运行库 <span class="badge must">几乎必装</span></h3>
+    <p>x64 和 x86 都装(就是"2015–2022 合一版"):</p>
+    <a class="dl" href="https://aka.ms/vs/17/release/vc_redist.x64.exe">
+      <b>Visual C++ Redistributable — x64</b>
+      <span>https://aka.ms/vs/17/release/vc_redist.x64.exe</span>
+    </a>
+    <a class="dl" href="https://aka.ms/vs/17/release/vc_redist.x86.exe">
+      <b>Visual C++ Redistributable — x86</b>
+      <span>https://aka.ms/vs/17/release/vc_redist.x86.exe</span>
+    </a>
+
+    <h3>.NET Desktop Runtime <span class="badge rec">推荐 8.0</span></h3>
+    <p>社区确认 6.0 或更新版可用;建议直接装 8.0(长期支持版,更稳),不行再补 6.0。</p>
+    <div class="note tip">务必是带 <b>"Desktop"</b> 的(<code>windowsdesktop-runtime</code>),不是普通的 .NET Runtime。</div>
+    <a class="dl" href="https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe">
+      <b>.NET 8.0 Desktop Runtime — x64(推荐)</b>
+      <span>https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe</span>
+    </a>
+    <a class="dl" href="https://aka.ms/dotnet/6.0/windowsdesktop-runtime-win-x64.exe">
+      <b>.NET 6.0 Desktop Runtime — x64(备用)</b>
+      <span>https://aka.ms/dotnet/6.0/windowsdesktop-runtime-win-x64.exe</span>
+    </a>
+
+    <h3>Python <span class="badge maybe">命令行报 python 才装</span></h3>
+    <p>下最新稳定版,安装时<b>务必勾选 "Add python.exe to PATH"</b>。</p>
+    <a class="dl" href="https://www.python.org/downloads/windows/">
+      <b>Python for Windows — 官方下载页</b>
+      <span>https://www.python.org/downloads/windows/</span>
+    </a>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>补完还不行:深度卸载 + 全新重装</h2>
+    <ol>
+      <li>卸载 WorkBuddy</li>
+      <li>删掉残留的安装文件夹</li>
+      <li>清注册表残留:<span class="kbd">Win</span>+<span class="kbd">R</span> → <code>regedit</code>,在 <code>HKEY_CURRENT_USER</code> 和 <code>HKEY_LOCAL_MACHINE</code> 下搜索 <code>Tencent</code> / <code>WorkBuddy</code> 相关项删除</li>
+      <li>从<b>官网</b>重新下载安装包全新安装</li>
+    </ol>
+    <div class="note warn"><b>⚠️ 重要:</b>清理时<b>不要删原安装路径里的 <code>.workbuddy</code> 文件夹</b> —— 里面存着已训练的数据和积累的积分,删了不可恢复。要保数据就留着它。</div>
+    <p>社区反馈:个别情况要把「补环境 + 深度重装」<b>重复几次</b>才彻底好,别试一次没成就放弃。</p>
+  </div>
+
+  <div class="card">
+    <h2>📋 操作顺序速记</h2>
+    <ol>
+      <li>先按 <b>1-①</b> 用命令行跑一次 → 八成当场知道缺啥</li>
+      <li>对症装:<b>VC++ → .NET Desktop Runtime →(报 python 才装)Python</b></li>
+      <li><b>每装一个就双击试一次</b>,装完运行库最好重启一次再试</li>
+      <li>都补了还不行 → 走第 <b>3</b> 步深度重装(保住 <code>.workbuddy</code>)</li>
+    </ol>
+    <div class="note tip">还是打不开?把命令行 / 事件查看器的报错截图保留下来,联系腾讯客服或官方社区反馈时附上,定位最快。</div>
+  </div>
+
+  <footer>
+    资料来源:腾讯云开发者社区、腾讯软件中心、微软官方文档、python.org<br>
+    本文档为非官方整理,仅供排查参考。
+  </footer>
+
+</div>
+</body>
+</html>
