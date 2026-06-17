@@ -90,7 +90,30 @@
     <h2>这是什么情况?</h2>
     <p class="lead">WorkBuddy 是腾讯云 CodeBuddy 团队出的「桌面 AI 智能体工作台」(被称为腾讯版"小龙虾 / Manus"),能用自然语言指挥它在本地电脑上自动整理文件、做 PPT/表格、调研等。</p>
     <p>因为它底层依赖一整套运行环境(VC++、.NET、有时还有 Python),<b>在全新安装的 Windows 上经常因为缺这些库而"双击没反应"</b>。这是已知问题,不是个例 —— 很多人在更新后或新系统上都遇到过。</p>
-    <div class="note ok"><b>好消息:</b>这个现象(进程根本起不来)其实最好查 —— 通常就是缺某个运行库,而且系统会把缺啥明确报出来。按下面的顺序走即可。</div>
+    <div class="note ok"><b>好消息:</b>这个现象(进程根本起不来)其实最好查。如果系统是最新的、运行库也齐全,却还是秒退,<b>先跳到下面这条"头号根因"</b>——实战中最常踩的就是它。</div>
+  </div>
+
+  <div class="card" style="border:2px solid var(--brand)">
+    <h2>🎯 头号根因:Windows 用户名是中文</h2>
+    <p class="lead">如果这台电脑的 Windows 用户名是中文(登录后命令行开头显示 <code>C:\Users\财务部&gt;</code> 这种),那<b>八成就是它</b>。</p>
+    <p>WorkBuddy 要把运行数据存到 <code>C:\Users\中文名\AppData\...</code> 这种<b>带中文的路径</b>里,它的底层模块不认中文路径,一碰就崩 —— 表现正是:双击没反应、启动后秒退(<b>退出码 1</b>)、任务管理器没进程、连自己的数据文件夹都建不出来,命令行只打印 <code>AccountService ...</code> 和 <code>crashpad ... not connected</code> 两行就没了。</p>
+    <div class="note warn"><b>注意:这跟安装路径无关。</b>就算装在 <code>C:\Program Files</code> 这种英文目录也照样崩,因为出问题的是"运行数据"路径,它跟着<b>用户名</b>走,不跟安装位置走。</div>
+    <div class="note tip"><b>怎么确认:</b><span class="kbd">Win</span>+<span class="kbd">R</span> 输入 <code>cmd</code> 回车,看开头那行 <code>C:\Users\xxx&gt;</code> 里的 <code>xxx</code> 是不是中文。</div>
+
+    <h3>解法 A:做个"英文路径启动器"(不折腾,推荐先试)</h3>
+    <p>把下面整段<b>一次性</b>粘进命令行回车,会在桌面生成一个 <code>打开WorkBuddy.bat</code>:</p>
+    <pre>(
+echo @echo off
+echo if not exist C:\wbtmp mkdir C:\wbtmp
+echo if not exist C:\wbdata mkdir C:\wbdata
+echo set TEMP=C:\wbtmp
+echo set TMP=C:\wbtmp
+echo start "" "C:\Program Files\WorkBuddy\WorkBuddy.exe" --user-data-dir=C:\wbdata
+)&gt;"%USERPROFILE%\Desktop\打开WorkBuddy.bat"</pre>
+    <p>以后<b>双击桌面这个「打开WorkBuddy.bat」</b>来启动(别再用原来那个图标)。原理:把数据和临时文件都改到全英文的 <code>C:\wbdata</code>、<code>C:\wbtmp</code>,绕开中文路径。</p>
+
+    <h3>解法 B:建一个英文名的 Windows 账户(最彻底)</h3>
+    <p>设置 → 账户 → 家庭和其他用户 → 添加其他用户 → "我没有这个人的登录信息" → "添加一个没有 Microsoft 账户的用户" → 用户名填<b>纯英文</b>(如 <code>work</code>)。注销后用新账户登录,正常双击图标即可,一劳永逸。</p>
   </div>
 
   <div class="card">
